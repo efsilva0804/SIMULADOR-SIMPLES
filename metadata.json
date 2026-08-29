@@ -1,0 +1,6 @@
+{
+  "name": "Simulador Reforma Tributária - Simples Nacional",
+  "description": "Simulador comparativo para empresas do Simples Nacional na Reforma Tributária (IBS/CBS): Regime Unificado vs. Sistema Híbrido, análise de competitividade B2B/B2C, ponto de equilíbrio e parecer com IA.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
