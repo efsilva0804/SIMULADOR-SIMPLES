@@ -25,6 +25,7 @@ export interface Message {
 interface AiConsultantModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpenReport?: () => void;
   results: SimulationResults;
   messages: Message[];
   setMessages: React.Dispatch<React.SetStateAction<Message[]>>;
@@ -33,6 +34,7 @@ interface AiConsultantModalProps {
 export const AiConsultantModal: React.FC<AiConsultantModalProps> = ({
   isOpen,
   onClose,
+  onOpenReport,
   results,
   messages,
   setMessages,
@@ -257,13 +259,27 @@ ${results.explicacaoVeredito}`,
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            {onOpenReport && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenReport();
+                }}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition shadow-2xs"
+              >
+                <FileText className="h-3.5 w-3.5 text-blue-600" /> Exportar Parecer PDF
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Quick Suggested Questions */}

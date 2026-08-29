@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   FileText,
   X,
@@ -9,6 +9,8 @@ import {
   DollarSign,
   TrendingDown,
   CheckCircle2,
+  Download,
+  Loader2,
 } from 'lucide-react';
 import {
   BarChart,
@@ -22,6 +24,7 @@ import {
 } from 'recharts';
 import { SimulationResults } from '../types';
 import { formatCurrency, formatPercent } from '../utils/taxCalculator';
+import { generateTaxReportPDF } from '../utils/pdfGenerator';
 import { Message as AiMessage } from './AiConsultantModal';
 
 interface ExportReportModalProps {
@@ -38,6 +41,9 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
   aiMessages,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+
   const {
     inputs,
     cenario1,
@@ -69,6 +75,18 @@ export const ExportReportModal: React.FC<ExportReportModalProps> = ({
       'IBS/CBS Líquido': cenario2.ibsCbsLiquido,
     },
   ];
+
+  const handleDownloadPDF = () => {
+    setIsGeneratingPDF(true);
+    try {
+      const doc = generateTaxReportPDF(results, aiMessages);
+      doc.save(`dossie-tributario-reforma-2027-anexo-${inputs.anexo}.pdf`);
+    } catch (err) {
+      console.error('Erro ao gerar PDF:', err);
+    } finally {
+      setIsGeneratingPDF(false);
+    }
+  };
 
   const handlePrint = () => {
     window.print();
@@ -151,9 +169,28 @@ ${pontosChave.map((p) => `- ${p}`).join('\n')}
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition shadow-xs"
+              title="Abrir diálogo de impressão do navegador"
             >
-              <Printer className="h-3.5 w-3.5" /> Salvar PDF / Imprimir
+              <Printer className="h-3.5 w-3.5" /> Imprimir
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownloadPDF}
+              disabled={isGeneratingPDF}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition shadow-xs disabled:opacity-70 disabled:cursor-not-allowed"
+              title="Gerar e baixar arquivo PDF estruturado"
+            >
+              {isGeneratingPDF ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Gerando PDF...
+                </>
+              ) : (
+                <>
+                  <Download className="h-3.5 w-3.5" /> Baixar PDF
+                </>
+              )}
             </button>
 
             <button
@@ -167,8 +204,9 @@ ${pontosChave.map((p) => `- ${p}`).join('\n')}
         </div>
 
         {/* Printable Report Body */}
-        <div className="flex-1 p-6 sm:p-8 overflow-y-auto space-y-6 bg-white text-slate-800 text-xs sm:text-sm font-sans print:p-0 print:bg-white print:text-black">
-          {/* Header */}
+        <div className="flex-1 overflow-y-auto bg-slate-100 print:bg-white">
+          <div ref={contentRef} className="p-6 sm:p-8 space-y-6 bg-white text-slate-800 text-xs sm:text-sm font-sans">
+            {/* Header */}
           <div className="border-b border-slate-200 print:border-black pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 print:text-black">
@@ -394,6 +432,7 @@ ${pontosChave.map((p) => `- ${p}`).join('\n')}
               )}
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>

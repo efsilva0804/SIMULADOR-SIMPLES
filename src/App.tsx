@@ -206,6 +206,7 @@ export default function App() {
       <AiConsultantModal
         isOpen={isAiModalOpen}
         onClose={() => setIsAiModalOpen(false)}
+        onOpenReport={() => setIsReportModalOpen(true)}
         results={simulationResults}
         messages={aiMessages}
         setMessages={setAiMessages}
